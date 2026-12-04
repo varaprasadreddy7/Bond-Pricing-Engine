@@ -1,9 +1,9 @@
 # Submission Header: Problem 1 – High-Precision Bond Pricing Engine
 
 Candidate Name: [Gajjala Vara Prasad Reddy]  
-Institution & Roll Identifier: [23BCE20169]  
+Institution & Roll Identifier: [ VIT-AP & 23BCE20169]  
 GitHub Repository Link: [https://github.com/varaprasadreddy7/Bond-Pricing-Engine]  
-Target Commit Hash: [get rev-parse HEAD]
+Target Commit Hash: [5be99a60d6c873aae0211bb644a60667997680d0]
 
 ## 1. Problem Definition
 
