@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a30">
+  <title>Bond Pricing Engine</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17233b;
+      --muted: #64728a;
+      --line: #e2e8f0;
+      --blue: #315ee8;
+      --blue-dark: #2349c4;
+      --green: #0c8b68;
+      --paper: #ffffff;
+      --background: #f3f6fb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--ink);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .topbar { background: #101a30; color: white; }
+    .topbar-inner, main { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; min-height: 72px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 720; letter-spacing: -.02em; }
+    .brand-mark {
+      display: grid; width: 36px; height: 36px; place-items: center; border-radius: 11px;
+      background: linear-gradient(140deg, #6e8cff, #315ee8); color: white; font-weight: 800;
+    }
+    .local-pill { border: 1px solid #38445a; border-radius: 99px; padding: 6px 11px; color: #cbd6e8; font-size: 12px; }
+    main { padding: 38px 0 56px; }
+    .intro { margin-bottom: 26px; }
+    .eyebrow { color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 7px 0 5px; font-size: clamp(27px, 4vw, 36px); letter-spacing: -.045em; line-height: 1.15; }
+    .intro p { margin: 0; color: var(--muted); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, .75fr); gap: 20px; align-items: start; }
+    .card { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: 0 7px 24px #17233b0a; }
+    .card-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding: 20px 22px 16px; }
+    h2 { margin: 0; font-size: 16px; letter-spacing: -.015em; }
+    .subhead { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    form { padding: 18px 22px 22px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 15px; }
+    .field { min-width: 0; }
+    .field label { display: block; margin: 0 0 5px; color: #53627a; font-size: 11px; font-weight: 700; }
+    input, select {
+      width: 100%; height: 39px; border: 1px solid #d6deea; border-radius: 8px; background: #fff;
+      color: var(--ink); padding: 0 10px; outline: none; font: inherit; font-size: 13px;
+    }
+    input:focus, select:focus { border-color: #7492fa; box-shadow: 0 0 0 3px #315ee81a; }
+    .form-actions { display: flex; align-items: center; gap: 10px; margin-top: 20px; }
+    button { border: 0; border-radius: 8px; cursor: pointer; font: inherit; font-weight: 700; }
+    .primary { min-height: 41px; padding: 0 16px; background: var(--blue); color: #fff; }
+    .primary:hover { background: var(--blue-dark); }
+    .primary:disabled { cursor: wait; opacity: .65; }
+    .secondary { min-height: 34px; padding: 0 11px; border: 1px solid var(--line); background: white; color: #45536b; font-size: 12px; }
+    .secondary:hover { background: #f6f8fc; }
+    .status { min-height: 20px; margin-top: 10px; color: var(--muted); font-size: 12px; }
+    .status.error { color: #bd3344; }
+    .result-content { padding: 18px 22px 22px; }
+    .result-empty { display: grid; min-height: 252px; place-items: center; text-align: center; color: var(--muted); font-size: 13px; }
+    .empty-icon { display: grid; width: 43px; height: 43px; margin: 0 auto 10px; place-items: center; border-radius: 13px; background: #edf2ff; color: var(--blue); font-size: 20px; }
+    .metric-label { margin-top: 14px; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+    .metric-value { font-size: 25px; font-weight: 760; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+    .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .metric { padding: 11px; border: 1px solid var(--line); border-radius: 10px; }
+    .metric span { display: block; color: var(--muted); font-size: 10px; }
+    .metric strong { display: block; margin-top: 3px; font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .table-card { margin-top: 20px; overflow: hidden; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid #edf0f5; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+    th { background: #fafbfd; color: #68768b; font-size: 10px; font-weight: 800; letter-spacing: .055em; text-transform: uppercase; }
+    th:first-child, td:first-child { padding-left: 20px; text-align: left; }
+    tr:last-child td { border-bottom: 0; }
+    .bond-id { font-weight: 720; }
+    .count-badge { border-radius: 99px; background: #edf2ff; padding: 4px 8px; color: #405fca; font-size: 11px; font-weight: 750; }
+    footer { padding-top: 18px; color: #8490a2; text-align: center; font-size: 11px; }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .result-empty { min-height: 135px; }
+    }
+    @media (max-width: 480px) {
+      .topbar-inner, main { width: min(100% - 24px, 1120px); }
+      .topbar-inner { min-height: 62px; }
+      main { padding-top: 26px; }
+      .local-pill { font-size: 10px; }
+      .card-head, form, .result-content { padding-right: 15px; padding-left: 15px; }
+      .form-grid { gap: 11px 9px; }
+      input, select { font-size: 12px; padding: 0 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark">B</span><span>Bond Pricing Engine</span></div>
+      <span class="local-pill">● &nbsp;Local workspace</span>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="eyebrow">Yubi Engineering Campus Challenge · Problem 1</div>
+      <h1>Price a bond with precision.</h1>
+      <p>Model cash flows, accrued interest, day-count conventions, and price-sensitive demand.</p>
+    </section>
+
+    <section class="layout">
+      <article class="card">
+        <div class="card-head">
+          <div><h2>Bond terms &amp; market inputs</h2><p class="subhead">Enter one instrument to calculate its valuation.</p></div>
+        </div>
+        <form id="pricing-form">
+          <div class="form-grid">
+            <div class="field"><label for="id">Bond ID</label><input id="id" name="id" value="YUBI-2029" required></div>
+            <div class="field"><label for="faceValue">Face value</label><input id="faceValue" name="faceValue" type="number" min="0.01" step="any" value="1000" required></div>
+            <div class="field"><label for="issueDate">Issue date</label><input id="issueDate" name="issueDate" type="date" value="2024-01-15" required></div>
+            <div class="field"><label for="maturityDate">Maturity date</label><input id="maturityDate" name="maturityDate" type="date" value="2029-01-15" required></div>
+            <div class="field"><label for="settlementDate">Settlement date</label><input id="settlementDate" name="settlementDate" type="date" value="2025-03-15" required></div>
+            <div class="field"><label for="couponRate">Annual coupon rate (decimal)</label><input id="couponRate" name="couponRate" type="number" min="0" step="any" value="0.065" required></div>
+            <div class="field"><label for="frequency">Coupons per year</label><select id="frequency" name="frequency"><option>1</option><option selected>2</option><option>4</option><option>12</option></select></div>
+            <div class="field"><label for="dayCount">Day-count convention</label><select id="dayCount" name="dayCount"><option>ACT_ACT_ISDA</option><option>ACT_360</option><option selected>ACT_365F</option><option>THIRTY_360_US</option></select></div>
+            <div class="field"><label for="yield">Yield (decimal)</label><input id="yield" name="yield" type="number" step="any" value="0.058" required></div>
+            <div class="field"><label for="referencePrice">Reference clean price</label><input id="referencePrice" name="referencePrice" type="number" min="0.01" step="any" value="1025" required></div>
+            <div class="field"><label for="referenceDemand">Reference demand</label><input id="referenceDemand" name="referenceDemand" type="number" min="0" step="any" value="500" required></div>
+            <div class="field"><label for="elasticity">Demand elasticity</label><input id="elasticity" name="elasticity" type="number" min="0" step="any" value="1.4" required></div>
+          </div>
+          <div class="form-actions">
+            <button class="primary" id="price-button" type="submit">Calculate price</button>
+            <button class="secondary" id="reset-button" type="reset">Reset</button>
+          </div>
+          <div class="status" id="form-status" role="status" aria-live="polite"></div>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div><h2>Valuation result</h2><p class="subhead">Calculated by the Java pricing engine.</p></div>
+        </div>
+        <div class="result-content" id="result">
+          <div class="result-empty"><div><div class="empty-icon">↗</div>Submit the bond terms to see<br>the valuation breakdown.</div></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card table-card">
+      <div class="card-head">
+        <div><h2>Sample portfolio</h2><p class="subhead">Eight bundled scenarios across conventions, frequencies, and yield conditions.</p></div>
+        <button class="secondary" id="samples-button" type="button">Run all samples</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Bond</th><th>Dirty price</th><th>Accrued</th><th>Clean price</th><th>Est. demand</th><th>Cash flows</th></tr></thead>
+          <tbody id="samples-body"><tr><td colspan="6" style="text-align:center;color:#8490a2;padding:22px">Select “Run all samples” to price the portfolio.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="status" id="samples-status" role="status" aria-live="polite" style="padding:0 20px 12px"></div>
+    </section>
+    <footer>Pricing runs locally on this machine. No bond data is sent to an external service.</footer>
+  </main>
+  <script>
+    const form = document.getElementById("pricing-form");
+    const formStatus = document.getElementById("form-status");
+    const sampleStatus = document.getElementById("samples-status");
+    const priceButton = document.getElementById("price-button");
+
+    function money(value) {
+      return new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(value);
+    }
+
+    function renderResult(item) {
+      document.getElementById("result").innerHTML =
+        `<div class="eyebrow">${escapeHtml(item.id)}</div>
+         <div class="metric-label">Clean price</div>
+         <div class="metric-value">${money(item.cleanPrice)}</div>
+         <div class="metric-grid">
+           <div class="metric"><span>Dirty price</span><strong>${money(item.dirtyPrice)}</strong></div>
+           <div class="metric"><span>Accrued interest</span><strong>${money(item.accruedInterest)}</strong></div>
+           <div class="metric"><span>Estimated demand</span><strong>${money(item.estimatedDemand)}</strong></div>
+           <div class="metric"><span>Remaining cash flows</span><strong>${item.cashFlowCount}</strong></div>
+         </div>`;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function renderSamples(items) {
+      const body = document.getElementById("samples-body");
+      body.replaceChildren(...items.map(item => {
+        const row = document.createElement("tr");
+        row.innerHTML =
+          `<td class="bond-id">${escapeHtml(item.id)}</td>
+           <td>${money(item.dirtyPrice)}</td>
+           <td>${money(item.accruedInterest)}</td>
+           <td>${money(item.cleanPrice)}</td>
+           <td>${money(item.estimatedDemand)}</td>
+           <td><span class="count-badge">${item.cashFlowCount}</span></td>`;
+        return row;
+      }));
+    }
+
+    async function readJson(response) {
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || `Request failed (${response.status})`);
+      return payload;
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      priceButton.disabled = true;
+      formStatus.className = "status";
+      formStatus.textContent = "Pricing…";
+      try {
+        const payload = await readJson(await fetch("/api/price", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: new URLSearchParams(new FormData(form))
+        }));
+        renderResult(payload);
+        formStatus.textContent = "Price calculated successfully.";
+      } catch (error) {
+        formStatus.className = "status error";
+        formStatus.textContent = error.message;
+      } finally {
+        priceButton.disabled = false;
+      }
+    });
+
+    document.getElementById("reset-button").addEventListener("click", () => {
+      document.getElementById("result").innerHTML =
+        '<div class="result-empty"><div><div class="empty-icon">↗</div>Submit the bond terms to see<br>the valuation breakdown.</div></div>';
+      formStatus.textContent = "";
+      formStatus.className = "status";
+    });
+
+    document.getElementById("samples-button").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      sampleStatus.className = "status";
+      sampleStatus.textContent = "Pricing sample portfolio…";
+      try {
+        const items = await readJson(await fetch("/api/samples"));
+        renderSamples(items);
+        sampleStatus.textContent = `${items.length} sample bonds priced successfully.`;
+      } catch (error) {
+        sampleStatus.className = "status error";
+        sampleStatus.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
