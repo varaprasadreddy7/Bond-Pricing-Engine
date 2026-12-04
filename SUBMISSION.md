@@ -1,9 +1,9 @@
 # Submission Header: Problem 1 – High-Precision Bond Pricing Engine
 
-Candidate Name: [Full Name]  
-Institution & Roll Identifier: [College Name | Roll Number]  
-GitHub Repository Link: [URL]  
-Target Commit Hash: [Exact 7-to-40 character SHA]
+Candidate Name: [Gajjala Vara Prasad Reddy]  
+Institution & Roll Identifier: [23BCE20169]  
+GitHub Repository Link: [https://github.com/varaprasadreddy7/Bond-Pricing-Engine]  
+Target Commit Hash: [get rev-parse HEAD]
 
 ## 1. Problem Definition
 
